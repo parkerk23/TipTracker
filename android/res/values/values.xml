@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wine">#6B1D3A</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/wine</item>
+        <item name="android:statusBarColor">@color/wine</item>
+        <item name="android:navigationBarColor">@color/wine</item>
+    </style>
+</resources>

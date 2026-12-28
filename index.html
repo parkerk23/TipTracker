@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Service Tracker</title>
+<meta name="claude:search" content="A tip tracker for restaurant and bar shifts. Log cash and card tips, hours, day or night, and whether it was slow, steady or busy, or tap any past day on a calendar to fill it in. A numbers view shows tips per hour, best days, week by week comparison and slow months. Wine red header, order-slip form, and a credit with a Bitcoin donation address at the bottom. Also: tip log, tips diary, earnings tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171114);--ink:light-dark(#22141a,#f5ecef);--soft:light-dark(#6d5a62,#b9a6ae);--line:light-dark(#e6dcdf,#3b2d33);--wine:light-dark(#6b1d3a,#4d1429);--bar:light-dark(#8f2850,#dc6c94);--slip:light-dark(#fbf4e4,#251b1f);--butter:#ffd36b;--bad:light-dark(#a8201a,#ff9d92);--head:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--head);font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:34px}h2{font-size:28px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid light-dark(#1c62c4,#8fc0ff);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--wine);color:#fff}
+header .wrap{padding-block:20px 0;display:grid;gap:14px}
+.week{font-size:17px}.week b{font-weight:700}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;color:#fff;min-height:48px;padding:0 20px;font-weight:600;border-radius:8px 8px 0 0}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 64px}
+#status{background:var(--butter);color:#2b1a05;padding:10px 0;font-weight:500}
+[hidden]{display:none!important}
+.two{display:grid;gap:36px;align-items:start}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+form{background:var(--slip);padding:22px 20px 24px;display:grid;gap:18px;border-top:6px solid var(--bar)}
+label,legend{font-weight:600;padding:0;display:block;margin-bottom:6px}
+fieldset{border:0;margin:0;padding:0}
+form input:not([type=radio]),form textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid light-dark(#a8949c,#75616a);border-radius:6px;background:var(--bg)}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+footer{background:var(--wine);color:#fff;padding-block:28px 36px}
+footer p+p{margin-top:6px}
+.wallet{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.wallet code{font-size:16px;overflow-wrap:anywhere;user-select:all}
+footer a{color:var(--butter);display:inline-block;padding-block:10px}
+footer .btn{color:var(--ink)}
+textarea{resize:vertical;display:block}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label{margin:0;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:48px;border:1px solid light-dark(#a8949c,#75616a);border-radius:6px;background:var(--bg)}
+.seg input:checked+span{background:var(--wine);border-color:var(--wine);color:#fff}
+:root .seg input:focus-visible+span{outline:3px solid light-dark(#1c62c4,#8fc0ff);outline-offset:2px}
+.hint{color:var(--soft);font-size:15px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid light-dark(#cdbfa0,#54434a);padding-top:14px}
+.total b{font:700 40px/1 var(--head)}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 20px;border-radius:6px;border:1px solid light-dark(#a8949c,#75616a);background:var(--bg);font-weight:600}
+.go{background:var(--butter);border-color:var(--butter);color:#2b1a05;flex:1}
+.btn:disabled{opacity:.55;cursor:default}
+#msg{min-height:24px;font-weight:500}#msg.bad{color:var(--bad)}
+#msg button{border:0;background:none;text-decoration:underline;font-weight:700;min-height:44px;padding:0 8px}
+#pick{display:flex;gap:8px;flex-wrap:wrap}
+#pick button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid light-dark(#a8949c,#75616a);background:var(--bg)}
+#pick button[aria-pressed=true]{border:2px solid var(--bar);font-weight:700}
+.calhead{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-block:14px}
+.calhead select{font-weight:600;text-align:center}
+.calhead .btn{padding:0;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal i{font-style:normal;text-align:center;color:var(--soft);font-size:14px;padding-block:4px}
+.cal button{border:1px solid var(--line);border-radius:4px;background:var(--bg);min-height:58px;padding:5px 2px;display:grid;align-content:space-between;justify-items:center;line-height:1.2}
+.cal button b{font-size:clamp(13px,3.6vw,16px);font-weight:700;min-height:19px}
+.cal button span{font-size:14px}
+.cal button[aria-pressed=true]{outline:3px solid var(--bar);outline-offset:-1px}
+.cal button.today span{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.cal button:disabled{opacity:.4;cursor:default}
+.monthsum{margin-top:12px}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.filter button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid light-dark(#a8949c,#75616a);background:none;font-weight:600}
+.filter button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.find h2{font-size:clamp(32px,5vw,48px);max-width:22ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:20px;margin-block:26px 44px}
+.figs div{border-top:2px solid var(--ink);padding-top:10px}
+.figs b{display:block;font-size:34px;line-height:1.15;font-weight:700}
+section.c{margin-bottom:48px}
+section.c>p{color:var(--soft);margin:6px 0 18px;max-width:65ch}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:3.7em minmax(0,1fr) 6.4em;gap:8px;align-items:center}
+.row .t{display:flex;align-items:center;gap:8px}
+.row .t i{height:20px;border-radius:0 4px 4px 0;background:color-mix(in oklab,var(--bar) 45%,var(--bg));flex:none}
+.row.top .t i{background:var(--bar)}
+.row b{font-variant-numeric:tabular-nums}
+.row>span:last-child{color:var(--soft);font-size:15px;text-align:right}
+.scroll{overflow-x:auto}
+.cols{position:relative;display:flex;height:250px;padding-top:26px;min-width:100%;width:max-content}
+.cols button{flex:1 0 var(--w);border:0;background:none;padding:0;display:grid;grid-template-rows:1fr 26px;height:100%;color:var(--soft);font-size:13px}
+.cols .p{position:relative;border-bottom:1px solid var(--soft)}
+.cols .p i{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,calc(100% - 2px));border-radius:4px 4px 0 0;background:color-mix(in oklab,var(--bar) 45%,var(--bg))}
+.cols .hi i,.cols [aria-pressed=true] i{background:var(--bar)}
+.cols .p em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;color:var(--ink);font-weight:600;white-space:nowrap}
+.cols .x{white-space:nowrap;overflow:visible;justify-self:center;width:0;display:flex;justify-content:center;padding-top:4px}
+.ref{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink);pointer-events:none}
+.reflab{color:var(--ink);font-size:14px;margin-bottom:4px}
+.detail{background:var(--slip);padding:16px 18px;margin-top:14px;display:grid;gap:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){table{font-size:14px}}
+</style></head><body>
+<header><div class="wrap"><h1>Service Tracker</h1><p class="week" id="week">This week's tips will show here.</p>
+<nav aria-label="Views"><button id="tab-shifts" type="button">Shifts</button><button id="tab-numbers" type="button">Numbers</button></nav></div></header>
+<div id="status" role="status"><div class="wrap" id="statusText">Loading your shifts…</div></div>
+<main class="wrap">
+<div id="view-shifts" class="two">
+<form id="form" autocomplete="off" novalidate>
+  <h2 id="formTitle">Add a shift</h2>
+  <div id="pick" hidden></div>
+  <div><label for="date">Date</label><input id="date" type="date" required><p class="hint" id="late" hidden>It's past midnight, so this is set to last night.</p></div>
+  <fieldset><legend>When did you work?</legend><div class="seg" id="slots"></div></fieldset>
+  <div><div class="trio">
+    <div><label for="cash">Cash tips</label><input id="cash" inputmode="decimal" placeholder="$0"></div>
+    <div><label for="card">Card tips</label><input id="card" inputmode="decimal" placeholder="$0"></div>
+    <div><label for="hours">Hours</label><input id="hours" inputmode="decimal" placeholder="0"></div></div>
+    <p class="hint" style="margin-top:8px">Enter what you kept after tip-out. Leave hours blank if you don't remember.</p></div>
+  <fieldset><legend>How was it?</legend><div class="seg" id="paces"></div></fieldset>
+  <div><label for="note">Note (optional)</label><textarea id="note" rows="2" maxlength="500" placeholder="Big party, bad weather, short staffed"></textarea></div>
+  <div class="total"><b id="sum">$0</b><span id="rate"></span></div>
+  <div class="act"><button class="btn go" id="save" disabled>Save shift</button><button class="btn" id="del" type="button" hidden>Delete</button></div>
+  <p id="msg" role="status"></p>
+</form>
+<div><h2>Calendar</h2><p class="hint">Tap any past day to fill it in or change it.</p>
+  <div class="calhead"><button class="btn" id="prev" type="button" aria-label="Previous month">‹</button><select id="month" aria-label="Month"></select><button class="btn" id="next" type="button" aria-label="Next month">›</button></div>
+  <div class="cal" id="cal"></div><p class="monthsum" id="monthsum"></p></div>
+</div>
+<div id="view-numbers" hidden>
+  <div class="filter" id="range" role="group" aria-label="Time range"></div>
+  <div id="none" class="find"><h2 id="noneTitle">Your numbers start with your first shift</h2><p style="margin-top:12px">Add tonight's tips, or tap past days on the calendar to fill in some history.</p></div>
+  <div id="nums">
+    <div class="find"><h2 id="finding"></h2></div>
+    <div class="figs" id="figs"></div>
+    <section class="c"><h2>When you make the most</h2><p>Average tips per hour, with the average for a whole shift on the right.</p><div class="rows" id="days"></div></section>
+    <div class="two"><section class="c"><h2>Day or night</h2><p>Tips per hour by when you worked.</p><div class="rows" id="slotRows"></div></section>
+    <section class="c"><h2>Slow, steady or busy</h2><p>What a busy shift is really worth per hour.</p><div class="rows" id="paceRows"></div></section></div>
+    <section class="c"><h2>Week against week</h2><p>Total tips each week, Monday to Sunday. Tap a week to compare it.</p><p class="reflab" id="wref"></p><div class="scroll" id="wscroll"><div class="cols" id="weeks"></div></div><div class="detail" id="wdetail" aria-live="polite"></div></section>
+    <section class="c"><h2 id="seasonTitle">Slow seasons</h2><p>Tips per hour each month. Full-color months are at or above your average, faded ones are below it. Tap a month for details.</p><p class="reflab" id="mref"></p><div class="scroll" id="mscroll"><div class="cols" id="months"></div></div><div class="detail" id="mdetail" aria-live="polite"></div></section>
+    <details><summary>Months as a table</summary><table id="mtable"></table></details>
+    <details><summary>Weeks as a table</summary><table id="wtable"></table></details>
+  </div>
+</div>
+</main>
+<footer><div class="wrap"><p><b>Built by Parker Knapp</b>, <a href="https://parkerkn.app">parkerkn.app</a></p>
+<p>Feel free to donate Bitcoin to keep projects like this coming:</p>
+<p class="wallet"><code id="wallet">1PtaSHoWgNx2wi4yfk6bajzsLAK8HiJT3Y</code><button type="button" class="btn" id="copy">Copy address</button></p></div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SLOTS={day:'Day',night:'Night',double:'Double'},PACES={slow:'Slow',steady:'Steady',busy:'Busy'};
+const RANGES={'3':'3 months','6':'6 months','12':'12 months','0':'All time'};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const dow=s=>(day(s).getDay()+6)%7;
+const monday=s=>plus(s,-dow(s));
+const nextMonth=(m,n=1)=>{const[y,k]=m.split('-').map(Number),d=new Date(y,k-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const short=s=>{const d=day(s);return MON[d.getMonth()]+' '+d.getDate()};
+const monthName=m=>MON[+m.slice(5)-1]+' '+m.slice(0,4);
+const today=()=>iso(new Date());
+const workday=()=>{const d=new Date();if(d.getHours()<5)d.setDate(d.getDate()-1);return iso(d)};
+const usd=(n,c)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});
+const hr=n=>n==null?'no hours':usd(n,1);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const num=v=>{v=v.replace(/[$,\s]/g,'');return v===''?null:/^\d*\.?\d+$|^\d+\.$/.test(v)?+v:NaN};
+
+let db=null,shifts=[],loaded=false,busy=false;
+let view='shifts',cal=today().slice(0,7),range='12',selWeek=null,selMonth=null;
+let editId=null,dirty=false,autoDate=true;
+
+/* Sums. Shifts without hours count toward money, never toward hourly. */
+const sum=l=>{let t=0,h=0,ht=0,cash=0,card=0;for(const s of l){t+=s.total;cash+=s.cash;card+=s.card;if(s.hours){h+=s.hours;ht+=s.total}}return{n:l.length,t,h,cash,card,rate:h?ht/h:null,shift:l.length?t/l.length:0}};
+const group=(l,f)=>{const m=new Map;for(const s of l){const k=f(s);if(k==null)continue;m.has(k)?m.get(k).push(s):m.set(k,[s])}return m};
+const clean=d=>{const x=d.data()||{},n=v=>Number.isFinite(+v)&&+v>0?+v:0;if(!/^\d{4}-\d\d-\d\d$/.test(x.date))return null;
+  return{id:d.id,date:x.date,cash:n(x.cash),card:n(x.card),total:n(x.cash)+n(x.card),hours:n(x.hours)||null,slot:SLOTS[x.slot]?x.slot:null,pace:PACES[x.pace]?x.pace:null,note:typeof x.note==='string'?x.note:''}};
+
+/* Form */
+const radios=(box,name,opts)=>$(box).innerHTML=Object.entries(opts).map(([k,v])=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"><span>${v}</span></label>`).join('');
+radios('slots','slot',SLOTS);radios('paces','pace',PACES);
+const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value||null;
+const setRadio=(n,v)=>document.querySelectorAll(`input[name=${n}]`).forEach(e=>e.checked=e.value===v);
+const readForm=()=>({date:$('date').value,slot:radio('slot'),cash:$('cash').value,card:$('card').value,hours:$('hours').value,pace:radio('pace'),note:$('note').value});
+const fill=f=>{$('date').value=f.date;setRadio('slot',f.slot);$('cash').value=f.cash;$('card').value=f.card;$('hours').value=f.hours;setRadio('pace',f.pace);$('note').value=f.note};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const onDate=d=>shifts.filter(s=>s.date===d);
+function open(date,id){
+  const s=id&&shifts.find(x=>x.id===id);editId=s?s.id:null;dirty=false;
+  fill(s?{date:s.date,slot:s.slot,cash:s.cash||'',card:s.card||'',hours:s.hours||'',pace:s.pace,note:s.note}:{date,slot:null,cash:'',card:'',hours:'',pace:null,note:''});
+  drawForm();drawCal()}
+function openDay(date){const l=onDate(date);autoDate=false;say('');open(date,l[0]?.id)}
+function drawForm(){
+  const d=$('date').value,l=d?onDate(d):[];
+  $('formTitle').textContent=(editId?'Edit ':'Add ')+(d?DAYS[dow(d)]+', '+short(d):'a shift');
+  $('late').hidden=!(autoDate&&d&&d!==today());
+  $('pick').hidden=!l.length;
+  $('pick').innerHTML=l.map((s,i)=>`<button type="button" data-id="${esc(s.id)}" aria-pressed="${s.id===editId}">${s.slot?SLOTS[s.slot]:'Shift '+(i+1)} ${usd(s.total)}</button>`).join('')+`<button type="button" data-id="" aria-pressed="${!editId}">Add another</button>`;
+  $('del').hidden=!editId;$('save').textContent=!db?'Connecting…':busy?'Saving…':editId?'Save changes':'Save shift';$('save').disabled=$('del').disabled=!db||!loaded||busy;
+  live()}
+function live(){const a=num($('cash').value)||0,b=num($('card').value)||0,h=num($('hours').value);$('sum').textContent=usd(a+b,(a+b)%1!==0);$('rate').textContent=h>0?usd((a+b)/h,1)+' an hour':''}
+function feedback(s){
+  if(!s.hours)return'Saved. Add hours any time to see your hourly.';
+  const r=s.total/s.hours,u=sum(shifts.filter(x=>x.id!==s.id&&x.hours&&dow(x.date)===dow(s.date)));
+  if(u.n<3)return`Saved. That's ${usd(r,1)} an hour.`;
+  const p=Math.round((r/u.rate-1)*100),n=DAYS[dow(s.date)];
+  return`Saved. ${usd(r,1)} an hour, ${p===0?'right on':Math.abs(p)+'% '+(p>0?'above':'below')} your usual ${n}.`}
+const failed=e=>say(e?.code==='quota_exceeded'?'Storage is full, so this was not saved.':'That did not save. Your entry is still here, so please try again.',true);
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!db||!loaded||busy)return;
+  const f=readForm(),cash=num(f.cash),card=num(f.card),hours=num(f.hours);
+  if(!f.date||f.date>today())return say('Pick a date that is today or earlier.',true);
+  if(Number.isNaN(cash)||Number.isNaN(card)||Number.isNaN(hours))return say('Use plain numbers for tips and hours, like 142.50.',true);
+  if(cash==null&&card==null)return say('Enter your cash or card tips. Use 0 if you made none.',true);
+  if(hours!=null&&(hours<=0||hours>24))return say('Hours should be between 0 and 24. Leave it blank if you are not sure.',true);
+  const id=editId||f.date+'_'+Math.random().toString(36).slice(2,8);
+  const s={date:f.date,cash:cash||0,card:card||0,hours,slot:f.slot,pace:f.pace,note:f.note.trim(),savedAt:new Date().toISOString()};
+  busy=true;drawForm();
+  try{await db.doc('shifts/'+id).set(s);busy=false;dirty=false;editId=id;
+    const full={...s,id,total:s.cash+s.card};if(!shifts.some(x=>x.id===id))shifts=[...shifts,full];
+    cal=f.date.slice(0,7);say(feedback(full));drawAll()}
+  catch(err){busy=false;drawForm();failed(err)}});
+$('del').addEventListener('click',async()=>{const s=shifts.find(x=>x.id===editId);if(!s||busy||!db)return;busy=true;drawForm();
+  const{id,total,...body}=s;
+  try{await db.doc('shifts/'+id).delete();busy=false;shifts=shifts.filter(x=>x.id!==id);open(s.date);drawAll();
+    say('Shift deleted.');const b=document.createElement('button');b.type='button';b.textContent='Undo';
+    b.onclick=async()=>{b.disabled=true;try{await db.doc('shifts/'+id).set(body);say('Shift restored.')}catch(e){failed(e)}};$('msg').append(b)}
+  catch(err){busy=false;drawForm();failed(err)}});
+$('form').addEventListener('input',e=>{dirty=true;if(e.target.id!=='date')say('');live()});
+$('date').addEventListener('change',()=>{const d=$('date').value;autoDate=false;if(!d)return;cal=d.slice(0,7);
+  /* A new entry keeps what was typed; an untouched one shows that day's shift. */
+  const typed=$('cash').value||$('card').value||$('hours').value||$('note').value;
+  if(!editId&&!typed)openDay(d);else{drawForm();drawCal()}});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){say('');open($('date').value,b.dataset.id||null)}});
+
+/* Calendar */
+const first=()=>shifts.reduce((a,s)=>s.date<a?s.date:a,today());
+function drawCal(){
+  const now=today().slice(0,7),opts=[];let from=nextMonth(now,-60);const f=first().slice(0,7);if(f<from)from=f;if(cal<from)from=cal;
+  for(let m=now;m>=from;m=nextMonth(m,-1))opts.push(`<option value="${m}">${monthName(m)}</option>`);
+  $('month').innerHTML=opts.join('');$('month').value=cal;$('next').disabled=cal>=now;
+  const by=group(shifts.filter(s=>s.date.startsWith(cal)),s=>s.date),tot=[...by.values()].map(l=>sum(l).t),max=Math.max(1,...tot);
+  const last=day(plus(nextMonth(cal)+'-01',-1)).getDate(),sel=$('date').value,t=today();
+  let h=DAYS.map(d=>`<i aria-hidden="true">${d.slice(0,3)}</i>`).join('');
+  for(let d=1;d<=last;d++){const k=cal+'-'+pad(d),l=by.get(k),v=l?sum(l).t:0;
+    h+=`<button type="button" data-d="${k}" class="${k===t?'today':''}" aria-pressed="${k===sel}" ${k>t?'disabled':''} aria-label="${DAYS[dow(k)]} ${short(k)}${l?', '+usd(v):', nothing logged'}" style="${d===1?`grid-column:${dow(k)+1};`:''}${l?`background:color-mix(in oklab,var(--bar) ${Math.round(8+30*v/max)}%,var(--bg))`:''}"><span>${d}</span><b>${l?usd(v):''}</b></button>`}
+  $('cal').innerHTML=h;
+  const m=sum([...by.values()].flat());
+  $('monthsum').innerHTML=m.n?`<b>${usd(m.t)}</b> from ${plural(m.n,'shift')}${m.rate?`, <b>${usd(m.rate,1)}</b> an hour`:''}`:'Nothing logged this month yet.'}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;openDay(d);
+  if(matchMedia('(max-width:859px)').matches)$('form').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else $('cal').querySelector(`[data-d="${d}"]`)?.focus()});
+$('prev').onclick=()=>{cal=nextMonth(cal,-1);drawCal()};$('next').onclick=()=>{cal=nextMonth(cal);drawCal()};
+$('month').onchange=e=>{cal=e.target.value;drawCal()};
+
+/* Numbers */
+$('range').innerHTML=Object.entries(RANGES).sort((a,b)=>(+a[0]||99)-(+b[0]||99)).map(([k,v])=>`<button type="button" data-r="${k}">${v}</button>`).join('');
+$('range').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.r;selWeek=selMonth=null;drawNums()}};
+function rows(id,items){
+  const max=Math.max(1,...items.map(i=>i.s.rate||0)),best=Math.max(...items.map(i=>i.s.rate||0));
+  $(id).innerHTML=items.map(({name,s})=>`<div class="row ${s.rate&&s.rate===best?'top':''}" title="${name}: ${plural(s.n,'shift')}, ${+s.h.toFixed(2)} hours, ${usd(s.t)}"><span>${name}</span><span class="t"><i style="width:calc((100% - 4.2em)*${(s.rate||0)/max})"></i><b>${s.rate?usd(s.rate,1):''}</b></span><span>${s.n?usd(s.shift)+' a shift':'no shifts'}</span></div>`).join('')}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function columns(id,keys,val,lab,ref,sel,w,hi,aria){
+  const top=Math.max(1,ref||0,...keys.map(val));const pick=keys.reduce((a,k)=>val(k)>val(a)?k:a,keys[0]);
+  $(id).style.setProperty('--w',w+'px');
+  $(id).innerHTML=keys.map(k=>{const v=val(k),p=v/top*100;return`<button type="button" data-k="${k}" class="${hi?.(k)?'hi':''}" aria-pressed="${k===sel}" aria-label="${aria(k)}"><span class="p"><i style="height:${p}%"></i>${(k===pick||k===sel)&&v?`<em style="bottom:calc(${p}% + 2px)">${usd(v)}</em>`:''}</span><span class="x">${lab(k)}</span></button>`}).join('')+(ref?`<div class="ref" style="bottom:calc(26px + (100% - 52px)*${ref/top})"></div>`:'')}
+const cmp=(a,b)=>{const p=Math.round((a/b-1)*100);return p===0?'level with':`${Math.abs(p)}% ${p>0?'above':'below'}`};
+const mix=l=>{const g=group(l,s=>s.pace);return Object.keys(PACES).filter(k=>g.has(k)).map(k=>g.get(k).length+' '+k).join(', ')};
+function drawNums(){
+  document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===range));
+  const t=today();let start='0000';if(+range){start=nextMonth(t.slice(0,7),1-range)+'-01'}
+  const l=shifts.filter(s=>s.date>=start&&s.date<=t);
+  $('noneTitle').textContent=shifts.length?'No shifts in this time range':'Your numbers start with your first shift';
+  $('none').hidden=!!l.length||!loaded;$('nums').hidden=!l.length;if(!l.length)return;
+  const all=sum(l),from=l.reduce((a,s)=>s.date<a?s.date:a,t);
+  const byD=group(l,s=>dow(s.date)),W=group(l,s=>monday(s.date)),M=group(l,s=>s.date.slice(0,7));
+  const S=(m,k)=>sum(m.get(k)||[]);
+  /* The current week and month are unfinished, so averages leave them out once there is another. */
+  const avg=(m,cur)=>{const k=[...m.keys()].filter(x=>x!==cur);return mean((k.length?k:[...m.keys()]).map(x=>S(m,x).t))};
+  const aw=avg(W,monday(t)),am=avg(M,t.slice(0,7));
+  const ok=DAYS.map((n,i)=>({n,s:S(byD,i)})).filter(x=>x.s.n>=3&&x.s.rate).sort((a,b)=>b.s.rate-a.s.rate);
+  $('finding').textContent=ok.length>1?`${ok[0].n}s pay you best, at ${usd(ok[0].s.rate,1)} an hour`:all.rate?`You're averaging ${usd(all.rate,1)} an hour in tips`:`You've made ${usd(all.t)} in tips`;
+  $('figs').innerHTML=[[hr(all.rate),'average tips per hour'],[usd(aw),'average week worked'],[usd(am),'average month worked'],[usd(all.t),`total: ${usd(all.cash)} cash, ${usd(all.card)} card`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  rows('days',DAYS.map((name,i)=>({name:name.slice(0,3),s:S(byD,i)})));
+  const bs=group(l,s=>s.slot),bp=group(l,s=>s.pace);
+  rows('slotRows',Object.entries(SLOTS).map(([k,name])=>({name,s:S(bs,k)})));rows('paceRows',Object.entries(PACES).map(([k,name])=>({name,s:S(bp,k)})));
+  const wk=[];for(let w=monday(from);w<=t;w=plus(w,7))wk.push(w);
+  if(!wk.includes(selWeek))selWeek=[...wk].reverse().find(k=>W.has(k));
+  const wx=$('wscroll').scrollLeft,wEnd=!$('weeks').children.length||$('weeks').children.length!==wk.length+1;
+  columns('weeks',wk,k=>S(W,k).t,k=>{const i=wk.indexOf(k);return (wk.length-1-i)%(wk.length>8?4:1)?'':short(k)},aw,selWeek,wk.length>8?18:46,null,k=>`Week of ${short(k)}, ${usd(S(W,k).t)}`);
+  $('wref').textContent=`Dashed line: your average week, ${usd(aw)}`;$('wscroll').scrollLeft=wEnd?1e6:wx;
+  const w=S(W,selWeek),pv=plus(selWeek,-7),p=sum(shifts.filter(s=>monday(s.date)===pv)),yr=plus(selWeek,-364),y=sum(shifts.filter(s=>monday(s.date)===yr));
+  $('wdetail').innerHTML=`<h3>${short(selWeek)} to ${short(plus(selWeek,6))}${selWeek===monday(t)?' (so far)':''}</h3>`+(w.n?`<p><b>${usd(w.t)}</b> from ${plural(w.n,'shift')}${w.rate?`, ${+w.h.toFixed(2)} hours, <b>${usd(w.rate,1)}</b> an hour`:''}</p><p>Total is ${cmp(w.t,aw)} your average week${p.t?` and ${cmp(w.t,p.t)} the week before (${usd(p.t)})`:''}.</p>${y.t?`<p>Same week last year: ${usd(y.t)}${y.rate?`, ${usd(y.rate,1)} an hour`:''}.</p>`:''}${mix(W.get(selWeek))?`<p>Felt: ${mix(W.get(selWeek))}.</p>`:''}`:'<p>No shifts that week.</p>');
+  const mk=[];for(let m=from.slice(0,7);m<=t.slice(0,7);m=nextMonth(m))mk.push(m);
+  if(!mk.includes(selMonth))selMonth=[...mk].reverse().find(k=>M.has(k));
+  const mx=$('mscroll').scrollLeft,mEnd=$('months').querySelectorAll('button').length!==mk.length;
+  columns('months',mk,k=>S(M,k).rate||0,k=>MON[+k.slice(5)-1]+(k.endsWith('-01')||k===mk[0]?" '"+k.slice(2,4):''),all.rate,selMonth,44,k=>S(M,k).rate>=all.rate,k=>`${monthName(k)}, ${hr(S(M,k).rate)}${S(M,k).rate?' an hour':''}`);
+  /* Colour here means above or below average, so the selected month is marked by its label only. */
+  $('months').querySelectorAll('button:not(.hi) i').forEach(i=>i.style.background='color-mix(in oklab,var(--bar) 45%,var(--bg))');
+  $('mref').textContent=all.rate?`Dashed line: your average, ${usd(all.rate,1)} an hour`:'Add hours to your shifts to see this chart.';$('mscroll').scrollLeft=mEnd?1e6:mx;
+  const real=mk.filter(k=>k!==t.slice(0,7)&&S(M,k).rate&&S(M,k).n>=3),low=real.length>1&&real.reduce((a,k)=>S(M,k).rate<S(M,a).rate?k:a);
+  $('seasonTitle').textContent=low?`${monthName(low)} was your slowest month, at ${usd(S(M,low).rate,1)} an hour`:'Slow seasons';
+  const m=S(M,selMonth),my=nextMonth(selMonth,-12),mz=sum(shifts.filter(s=>s.date.startsWith(my)));
+  $('mdetail').innerHTML=`<h3>${monthName(selMonth)}${selMonth===t.slice(0,7)?' (so far)':''}</h3>`+(m.n?`<p>${m.rate?`<b>${usd(m.rate,1)}</b> an hour, ${cmp(m.rate,all.rate)} your average. `:''}<b>${usd(m.t)}</b> from ${plural(m.n,'shift')}.</p>${mz.n?`<p>A year earlier: ${usd(mz.t)}${mz.rate?`, ${usd(mz.rate,1)} an hour`:''}.</p>`:''}${mix(M.get(selMonth))?`<p>Felt: ${mix(M.get(selMonth))}.</p>`:''}`:'<p>No shifts that month.</p>');
+  const tab=(id,h,ks,f,m)=>$(id).innerHTML=`<thead><tr><th>${h}</th><th>Tips</th><th>Hours</th><th>Per hour</th></tr></thead><tbody>`+[...ks].reverse().map(k=>{const s=S(m,k);return`<tr><td>${f(k)}</td><td>${usd(s.t)}</td><td>${+s.h.toFixed(2)}</td><td>${s.rate?usd(s.rate,1):''}</td></tr>`}).join('')+'</tbody>';
+  tab('mtable','Month',mk,monthName,M);tab('wtable','Week of',wk,k=>short(k)+', '+k.slice(0,4),W)}
+$('weeks').onclick=e=>{const b=e.target.closest('button');if(b){selWeek=b.dataset.k;drawNums();$('weeks').querySelector(`[data-k="${selWeek}"]`).focus({preventScroll:true})}};
+$('months').onclick=e=>{const b=e.target.closest('button');if(b){selMonth=b.dataset.k;drawNums();$('months').querySelector(`[data-k="${selMonth}"]`).focus({preventScroll:true})}};
+
+function drawWeek(){const w=sum(shifts.filter(s=>monday(s.date)===monday(today())));$('week').innerHTML=!loaded?"This week's tips will show here.":w.n?`<b>${usd(w.t)}</b> this week${w.rate?`, <b>${usd(w.rate,1)}</b> an hour`:''}`:'No tips logged yet this week.'}
+function drawAll(){drawWeek();drawForm();drawCal();if(view==='numbers')drawNums()}
+function show(v,push){view=v==='numbers'?'numbers':'shifts';for(const k of['shifts','numbers']){$('view-'+k).hidden=k!==view;k===view?$('tab-'+k).setAttribute('aria-current','page'):$('tab-'+k).removeAttribute('aria-current')}
+  if(push&&location.hash!=='#'+view)location.hash=view;if(view==='numbers')drawNums()}
+$('tab-shifts').onclick=()=>show('shifts',1);$('tab-numbers').onclick=()=>show('numbers',1);
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('copy').onclick=async()=>{const t=$('wallet').textContent;
+  try{if(window.Phone)Phone.copy(t);else await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}
+  catch{getSelection().selectAllChildren($('wallet'));$('copy').textContent='Selected, now copy it'}
+  setTimeout(()=>$('copy').textContent='Copy address',2500)};
+/* Left open overnight: an untouched form moves on to the new day. */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!dirty&&autoDate){const d=workday();if(d!==$('date').value){cal=d.slice(0,7);open(d,onDate(d)[0]?.id)}}drawAll()}});
+
+const note=t=>{$('status').hidden=!t;$('statusText').textContent=t||''};
+async function connect(){
+  let timer=setTimeout(()=>note("Still trying to reach your saved shifts. Check your connection."),10000);
+  try{db=await window.claude?.use('db')}catch{db=null}
+  if(!db){clearTimeout(timer);note('Your shifts can\'t load here. Open this page while signed in to Claude.');return}
+  db.collection('shifts').onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer);loaded=true;note('')}
+    if(s.metadata.fromCache&&!s.docs.length&&!loaded)return;
+    shifts=s.docs.map(clean).filter(Boolean).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:1);
+    /* First load: if today is already logged, show it. Never overwrite typing. */
+    if(!dirty&&!busy&&!editId&&autoDate){const l=onDate($('date').value);if(l.length&&loaded)editId=l[0].id,open($('date').value,l[0].id)}
+    if(editId&&!busy&&!shifts.some(x=>x.id===editId)&&loaded)editId=null;
+    drawAll()},()=>{clearTimeout(timer);db=null;note('Lost the connection to your shifts. Close and reopen this page.');drawForm()})}
+function start(d){
+  open(workday());if(d?.form){fill(d.form);editId=d.editId;dirty=d.dirty;autoDate=d.autoDate;cal=d.cal;range=d.range}
+  drawAll();show(location.hash.slice(1)||d?.view);connect()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({form:readForm(),editId,dirty,autoDate,cal,range,view}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An order slip with a torn bottom edge and three bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FBF4E4" android:pathData="M35,28H73V80L66.7,75L60.3,80L54,75L47.7,80L41.3,75L35,80Z"/>
+    <path android:fillColor="#6B1D3A" android:pathData="M41,56h6v12h-6zM51,48h6v20h-6z"/>
+    <path android:fillColor="#E0A21B" android:pathData="M61,38h6v30h-6z"/>
+</vector>
