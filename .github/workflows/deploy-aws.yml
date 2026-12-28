@@ -1,0 +1,28 @@
+name: Deploy to AWS
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write # lets AWS confirm which repo this is
+concurrency: { group: deploy-aws, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Add the AWS storage to the page
+        run: |
+          mkdir web
+          cp aws/aws.js web/
+          sed 's#</head>#<script src="config.js"></script><script src="aws.js"></script></head>#' index.html > web/index.html
+          grep -q 'src="aws.js"' web/index.html
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::310792823404:role/github-deploy-tips
+          aws-region: us-east-2
+      # config.js (the API and login addresses) stays as the deploy kit left it.
+      - run: |
+          aws s3 cp web/aws.js s3://tips-site-bucket-cl9fcyth2qlv/aws.js --cache-control no-cache
+          aws s3 cp web/index.html s3://tips-site-bucket-cl9fcyth2qlv/index.html --cache-control no-cache
